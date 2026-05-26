@@ -1,0 +1,22 @@
+services:
+  fiabilidad-api:
+    build: .
+    ports: "8080:8080"
+
+# ─── FIABILIDAD ────────────────────────────────────────────
+restart: always
+# "always" = si el contenedor para por CUALQUIER razón, Docker lo
+# reinicia automáticamente. Sin esto: caída = downtime indefinido.
+# ──────────────────────────────────────────────────────────
+
+environment:
+  - ASPNETCORE_ENVIRONMENT=Production
+  - ASPNETCORE_URLS=http://+:8080/
+
+# Docker monitorea el "pulso" de la app cada 10 segundos
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+  interval: 10s
+  timeout: 5s
+  retries: 3
+  start_period: 15s
